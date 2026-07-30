@@ -15,11 +15,11 @@ export async function fetchPlants() {
 }
 
 // POST /api/plants — create a new plant
-export async function createPlant({ name, species, wateringFrequencyDays }) {
+export async function createPlant({ name, species, wateringFrequencyDays, image }) {
   const response = await fetch(API_BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, species, wateringFrequencyDays }),
+    body: JSON.stringify({ name, species, wateringFrequencyDays, image }),
   });
   return handleResponse(response);
 }
@@ -33,11 +33,11 @@ export async function waterPlant(id) {
 }
 
 // PUT /api/plants/:id — update plant details
-export async function updatePlant(id, { name, species, wateringFrequencyDays }) {
+export async function updatePlant(id, { name, species, wateringFrequencyDays, image }) {
   const response = await fetch(`${API_BASE}/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, species, wateringFrequencyDays }),
+    body: JSON.stringify({ name, species, wateringFrequencyDays, image }),
   });
   return handleResponse(response);
 }
@@ -47,5 +47,11 @@ export async function deletePlant(id) {
   const response = await fetch(`${API_BASE}/${id}`, {
     method: 'DELETE',
   });
+  return handleResponse(response);
+}
+
+// GET /api/plants/:id/history — fetch watering history for a plant
+export async function fetchWateringHistory(id) {
+  const response = await fetch(`${API_BASE}/${id}/history`);
   return handleResponse(response);
 }

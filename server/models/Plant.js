@@ -1,5 +1,12 @@
 const mongoose = require('mongoose');
 
+const wateringEventSchema = new mongoose.Schema({
+  wateredAt: {
+    type: Date,
+    default: Date.now,
+  },
+}, { _id: true });
+
 const plantSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -20,6 +27,14 @@ const plantSchema = new mongoose.Schema({
     type: Number,
     required: [true, 'Watering frequency is required'],
     min: [1, 'Watering frequency must be at least 1 day'],
+  },
+  wateringHistory: {
+    type: [wateringEventSchema],
+    default: [],
+  },
+  image: {
+    type: String,
+    default: '',
   },
   createdAt: {
     type: Date,

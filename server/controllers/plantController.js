@@ -17,11 +17,23 @@ function computeStatus(plant) {
     status = 'ok';
   }
 
+  // Progress percentage (0 = just watered, 100 = due now, >100 = overdue)
+  const progress = Math.min(
+    Math.round((daysSinceWatered / plant.wateringFrequencyDays) * 100),
+    150
+  );
+
+  const plantObj = plant.toObject();
+  // Exclude wateringHistory from the main listing to keep responses lightweight
+  const { wateringHistory, ...plantWithoutHistory } = plantObj;
+
   return {
-    ...plant.toObject(),
+    ...plantWithoutHistory,
     daysSinceWatered,
     daysUntilNextWatering,
     status,
+    progress,
+    historyCount: wateringHistory ? wateringHistory.length : 0,
   };
 }
 
@@ -40,7 +52,7 @@ const getAllPlants = async (req, res) => {
 // POST /api/plants — create a new plant
 const createPlant = async (req, res) => {
   try {
-    const { name, species, wateringFrequencyDays } = req.body;
+    const { name, species, wateringFrequencyDays, image } = req.body;
 
     if (!name || !wateringFrequencyDays) {
       return res.status(400).json({ message: 'Name and watering frequency are required' });
@@ -50,6 +62,8 @@ const createPlant = async (req, res) => {
       name,
       species: species || '',
       wateringFrequencyDays,
+      image: image || '',
+      wateringHistory: [{ wateredAt: new Date() }],
     });
 
     res.status(201).json(computeStatus(plant));
@@ -62,12 +76,16 @@ const createPlant = async (req, res) => {
   }
 };
 
-// PUT /api/plants/:id/water — mark a plant as watered today
+// PUT /api/plants/:id/water — mark a plant as watered today and log to history
 const waterPlant = async (req, res) => {
   try {
+    const now = new Date();
     const plant = await Plant.findByIdAndUpdate(
       req.params.id,
-      { lastWatered: new Date() },
+      {
+        lastWatered: now,
+        $push: { wateringHistory: { wateredAt: now } },
+      },
       { new: true }
     );
 
@@ -85,12 +103,13 @@ const waterPlant = async (req, res) => {
 // PUT /api/plants/:id — update plant details
 const updatePlant = async (req, res) => {
   try {
-    const { name, species, wateringFrequencyDays } = req.body;
+    const { name, species, wateringFrequencyDays, image } = req.body;
     const updateData = {};
 
     if (name !== undefined) updateData.name = name;
     if (species !== undefined) updateData.species = species;
     if (wateringFrequencyDays !== undefined) updateData.wateringFrequencyDays = wateringFrequencyDays;
+    if (image !== undefined) updateData.image = image;
 
     const plant = await Plant.findByIdAndUpdate(
       req.params.id,
@@ -128,10 +147,32 @@ const deletePlant = async (req, res) => {
   }
 };
 
+// GET /api/plants/:id/history — return watering history for a plant
+const getWateringHistory = async (req, res) => {
+  try {
+    const plant = await Plant.findById(req.params.id).select('name wateringHistory');
+
+    if (!plant) {
+      return res.status(404).json({ message: 'Plant not found' });
+    }
+
+    // Sort history most recent first
+    const history = (plant.wateringHistory || [])
+      .map((entry) => ({ _id: entry._id, wateredAt: entry.wateredAt }))
+      .sort((a, b) => new Date(b.wateredAt) - new Date(a.wateredAt));
+
+    res.json({ name: plant.name, history });
+  } catch (error) {
+    console.error('Error fetching watering history:', error.message);
+    res.status(500).json({ message: 'Server error while fetching watering history' });
+  }
+};
+
 module.exports = {
   getAllPlants,
   createPlant,
   waterPlant,
   updatePlant,
   deletePlant,
+  getWateringHistory,
 };

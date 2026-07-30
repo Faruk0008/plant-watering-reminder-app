@@ -1,6 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import PlantCard from './PlantCard';
 import PlantForm from './PlantForm';
+import SearchFilterBar from './SearchFilterBar';
+import StatsCards from './StatsCards';
+import DarkModeToggle from './DarkModeToggle';
 import {
   fetchPlants,
   createPlant,
@@ -24,6 +27,11 @@ export default function PlantDashboard() {
   // Toast state
   const [toast, setToast] = useState(null);
 
+  // Search, filter, sort state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('recent');
+
   function showToast(message, type = 'success') {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -45,10 +53,41 @@ export default function PlantDashboard() {
     loadPlants();
   }, [loadPlants]);
 
-  // Stats
-  const okCount = plants.filter((p) => p.status === 'ok').length;
-  const dueCount = plants.filter((p) => p.status === 'due today').length;
-  const overdueCount = plants.filter((p) => p.status === 'overdue').length;
+  // Filtered & sorted plants
+  const filteredPlants = useMemo(() => {
+    let result = [...plants];
+
+    // Search filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.species && p.species.toLowerCase().includes(q))
+      );
+    }
+
+    // Status filter
+    if (statusFilter !== 'all') {
+      result = result.filter((p) => p.status === statusFilter);
+    }
+
+    // Sort
+    switch (sortBy) {
+      case 'name':
+        result.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case 'overdue':
+        result.sort((a, b) => a.daysUntilNextWatering - b.daysUntilNextWatering);
+        break;
+      case 'recent':
+      default:
+        result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        break;
+    }
+
+    return result;
+  }, [plants, searchQuery, statusFilter, sortBy]);
 
   // Handlers
   async function handleCreate(plantData) {
@@ -124,30 +163,16 @@ export default function PlantDashboard() {
     <>
       {/* Header */}
       <header className="app-header" id="app-header">
+        <DarkModeToggle />
         <span className="app-header__emoji">🌿</span>
         <h1 className="app-header__title">Plant Watering Reminder</h1>
         <p className="app-header__subtitle">Keep your green friends happy and hydrated</p>
       </header>
 
-      {/* Stats Bar */}
-      {plants.length > 0 && (
-        <div className="stats-bar" id="stats-bar">
-          <div className="stat-item">
-            <span className="stat-item__dot stat-item__dot--green" />
-            <span className="stat-item__count">{okCount}</span> healthy
-          </div>
-          <div className="stat-item">
-            <span className="stat-item__dot stat-item__dot--yellow" />
-            <span className="stat-item__count">{dueCount}</span> due today
-          </div>
-          <div className="stat-item">
-            <span className="stat-item__dot stat-item__dot--red" />
-            <span className="stat-item__count">{overdueCount}</span> overdue
-          </div>
-        </div>
-      )}
+      {/* Stats Cards */}
+      {plants.length > 0 && <StatsCards plants={plants} />}
 
-      {/* Add Plant Button */}
+      {/* Toolbar */}
       <div className="toolbar" id="toolbar">
         <button
           className="btn btn--primary"
@@ -160,6 +185,18 @@ export default function PlantDashboard() {
           🌱 Add Plant
         </button>
       </div>
+
+      {/* Search / Filter / Sort */}
+      {plants.length > 0 && (
+        <SearchFilterBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+        />
+      )}
 
       {/* Plants Grid or Empty State */}
       {plants.length === 0 ? (
@@ -178,9 +215,27 @@ export default function PlantDashboard() {
             🌱 Add Your First Plant
           </button>
         </div>
+      ) : filteredPlants.length === 0 ? (
+        <div className="empty-state" id="no-results-state">
+          <span className="empty-state__emoji">🔍</span>
+          <h2 className="empty-state__title">No matches found</h2>
+          <p className="empty-state__text">
+            Try adjusting your search or filters to find your plants.
+          </p>
+          <button
+            className="btn btn--ghost"
+            onClick={() => {
+              setSearchQuery('');
+              setStatusFilter('all');
+            }}
+            id="clear-filters-btn"
+          >
+            Clear Filters
+          </button>
+        </div>
       ) : (
         <div className="plants-grid" id="plants-grid">
-          {plants.map((plant) => (
+          {filteredPlants.map((plant) => (
             <PlantCard
               key={plant._id}
               plant={plant}
