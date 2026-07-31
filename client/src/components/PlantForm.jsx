@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { ImagePlus, X, AlertCircle } from 'lucide-react';
 
 export default function PlantForm({ onSubmit, onClose, initialData }) {
   const isEditing = Boolean(initialData);
@@ -104,12 +105,12 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
     <div className="modal-overlay" onClick={onClose} id="plant-form-overlay">
       <div className="modal" onClick={(e) => e.stopPropagation()} id="plant-form-modal">
         <h2 className="modal__title">
-          {isEditing ? '✏️' : '🌱'} {isEditing ? 'Edit Plant' : 'Add New Plant'}
+          {isEditing ? 'Edit Plant' : 'Add New Plant'}
         </h2>
         <p className="modal__subtitle">
           {isEditing
             ? 'Update your plant\'s details below.'
-            : 'Add a new green friend to your collection.'}
+            : 'Add a new plant to your collection.'}
         </p>
 
         <form onSubmit={handleSubmit} id="plant-form" noValidate>
@@ -128,7 +129,7 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
               autoFocus
             />
             {touched.name && errors.name && (
-              <p className="form-group__error">{errors.name}</p>
+              <p className="form-group__error"><AlertCircle size={13} /> {errors.name}</p>
             )}
           </div>
 
@@ -163,7 +164,7 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
               onBlur={() => handleBlur('wateringFrequencyDays')}
             />
             {touched.wateringFrequencyDays && errors.wateringFrequencyDays && (
-              <p className="form-group__error">{errors.wateringFrequencyDays}</p>
+              <p className="form-group__error"><AlertCircle size={13} /> {errors.wateringFrequencyDays}</p>
             )}
             <p className="form-group__hint">How many days between each watering</p>
           </div>
@@ -183,14 +184,14 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
                     onClick={handleRemoveImage}
                     aria-label="Remove image"
                   >
-                    ✕
+                    <X size={14} />
                   </button>
                 </div>
               ) : (
                 <label className="image-upload__dropzone" htmlFor="plant-image">
-                  <span className="image-upload__icon">📷</span>
+                  <span className="image-upload__icon"><ImagePlus size={28} /></span>
                   <span className="image-upload__text">Click to upload a photo</span>
-                  <span className="image-upload__hint">Max 2MB · JPG, PNG, WebP</span>
+                  <span className="image-upload__hint">Max 2MB — JPG, PNG, WebP</span>
                 </label>
               )}
               <input
@@ -203,7 +204,7 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
               />
             </div>
             {errors.image && (
-              <p className="form-group__error">{errors.image}</p>
+              <p className="form-group__error"><AlertCircle size={13} /> {errors.image}</p>
             )}
           </div>
 
@@ -223,10 +224,10 @@ export default function PlantForm({ onSubmit, onClose, initialData }) {
               id="plant-form-submit"
             >
               {submitting
-                ? 'Saving…'
+                ? 'Saving...'
                 : isEditing
-                  ? '✅ Save Changes'
-                  : '🌱 Add Plant'}
+                  ? 'Save Changes'
+                  : 'Add Plant'}
             </button>
           </div>
         </form>

@@ -1,3 +1,5 @@
+import { Search, X } from 'lucide-react';
+
 export default function SearchFilterBar({
   searchQuery,
   onSearchChange,
@@ -8,20 +10,22 @@ export default function SearchFilterBar({
 }) {
   const filterOptions = [
     { value: 'all', label: 'All' },
-    { value: 'overdue', label: '🔴 Overdue' },
-    { value: 'due today', label: '🟡 Due Today' },
-    { value: 'ok', label: '🟢 Healthy' },
+    { value: 'overdue', label: 'Overdue' },
+    { value: 'due today', label: 'Due Today' },
+    { value: 'ok', label: 'Healthy' },
   ];
 
   return (
     <div className="search-filter-bar" id="search-filter-bar">
       {/* Search */}
       <div className="search-filter-bar__search">
-        <span className="search-filter-bar__search-icon">🔍</span>
+        <span className="search-filter-bar__search-icon">
+          <Search size={16} />
+        </span>
         <input
           className="search-filter-bar__input"
           type="text"
-          placeholder="Search plants by name or species…"
+          placeholder="Search plants by name or species..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           id="search-input"
@@ -33,7 +37,7 @@ export default function SearchFilterBar({
             id="clear-search-btn"
             aria-label="Clear search"
           >
-            ✕
+            <X size={14} />
           </button>
         )}
       </div>

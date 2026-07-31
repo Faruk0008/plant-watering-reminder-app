@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Plus, Leaf, Search, AlertCircle, Trash2, RefreshCw, CheckCircle2 } from 'lucide-react';
 import PlantCard from './PlantCard';
 import PlantForm from './PlantForm';
 import SearchFilterBar from './SearchFilterBar';
@@ -93,13 +94,13 @@ export default function PlantDashboard() {
   async function handleCreate(plantData) {
     const newPlant = await createPlant(plantData);
     setPlants((prev) => [newPlant, ...prev]);
-    showToast(`🌱 ${plantData.name} added!`);
+    showToast(`${plantData.name} added successfully`);
   }
 
   async function handleWater(id) {
     const updated = await waterPlantApi(id);
     setPlants((prev) => prev.map((p) => (p._id === id ? updated : p)));
-    showToast('💧 Plant watered!');
+    showToast('Plant watered successfully');
   }
 
   function handleEditOpen(plant) {
@@ -110,7 +111,7 @@ export default function PlantDashboard() {
   async function handleUpdate(plantData) {
     const updated = await updatePlant(editingPlant._id, plantData);
     setPlants((prev) => prev.map((p) => (p._id === editingPlant._id ? updated : p)));
-    showToast(`✅ ${plantData.name} updated!`);
+    showToast(`${plantData.name} updated`);
   }
 
   function handleDeleteOpen(plant) {
@@ -122,7 +123,7 @@ export default function PlantDashboard() {
     try {
       await deletePlantApi(deletingPlant._id);
       setPlants((prev) => prev.filter((p) => p._id !== deletingPlant._id));
-      showToast(`🗑️ ${deletingPlant.name} removed.`);
+      showToast(`${deletingPlant.name} removed`);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -141,7 +142,7 @@ export default function PlantDashboard() {
     return (
       <div className="loading" id="loading-state">
         <div className="loading__spinner" />
-        <p className="loading__text">Loading your garden…</p>
+        <p className="loading__text">Loading your plants...</p>
       </div>
     );
   }
@@ -149,11 +150,12 @@ export default function PlantDashboard() {
   if (error) {
     return (
       <div className="error-state" id="error-state">
-        <span className="error-state__emoji">😵</span>
+        <span className="error-state__icon"><AlertCircle size={40} strokeWidth={1.5} /></span>
         <h2 className="error-state__title">Connection Error</h2>
         <p className="error-state__text">{error}</p>
         <button className="btn btn--primary" onClick={loadPlants} id="retry-btn">
-          🔄 Retry
+          <RefreshCw size={15} />
+          Retry
         </button>
       </div>
     );
@@ -164,9 +166,8 @@ export default function PlantDashboard() {
       {/* Header */}
       <header className="app-header" id="app-header">
         <DarkModeToggle />
-        <span className="app-header__emoji">🌿</span>
         <h1 className="app-header__title">Plant Watering Reminder</h1>
-        <p className="app-header__subtitle">Keep your green friends happy and hydrated</p>
+        <p className="app-header__subtitle">Track your plants and never miss a watering</p>
       </header>
 
       {/* Stats Cards */}
@@ -182,7 +183,8 @@ export default function PlantDashboard() {
           }}
           id="add-plant-btn"
         >
-          🌱 Add Plant
+          <Plus size={15} />
+          Add Plant
         </button>
       </div>
 
@@ -201,10 +203,10 @@ export default function PlantDashboard() {
       {/* Plants Grid or Empty State */}
       {plants.length === 0 ? (
         <div className="empty-state" id="empty-state">
-          <span className="empty-state__emoji">🪴</span>
+          <span className="empty-state__icon"><Leaf size={48} strokeWidth={1} /></span>
           <h2 className="empty-state__title">No plants yet</h2>
           <p className="empty-state__text">
-            Start building your indoor garden! Add your first plant and we'll
+            Start building your collection. Add your first plant and we'll
             remind you when it's time to water.
           </p>
           <button
@@ -212,12 +214,13 @@ export default function PlantDashboard() {
             onClick={() => setShowForm(true)}
             id="add-first-plant-btn"
           >
-            🌱 Add Your First Plant
+            <Plus size={15} />
+            Add Your First Plant
           </button>
         </div>
       ) : filteredPlants.length === 0 ? (
         <div className="empty-state" id="no-results-state">
-          <span className="empty-state__emoji">🔍</span>
+          <span className="empty-state__icon"><Search size={48} strokeWidth={1} /></span>
           <h2 className="empty-state__title">No matches found</h2>
           <p className="empty-state__text">
             Try adjusting your search or filters to find your plants.
@@ -264,7 +267,7 @@ export default function PlantDashboard() {
             onClick={(e) => e.stopPropagation()}
             id="confirm-dialog"
           >
-            <span className="confirm-dialog__emoji">🗑️</span>
+            <span className="confirm-dialog__icon"><Trash2 size={22} /></span>
             <h3 className="confirm-dialog__title">Delete {deletingPlant.name}?</h3>
             <p className="confirm-dialog__text">
               This action cannot be undone. The plant will be permanently removed.
@@ -282,7 +285,8 @@ export default function PlantDashboard() {
                 onClick={handleDeleteConfirm}
                 id="confirm-delete-btn"
               >
-                🗑️ Delete
+                <Trash2 size={14} />
+                Delete
               </button>
             </div>
           </div>
@@ -292,6 +296,7 @@ export default function PlantDashboard() {
       {/* Toast Notification */}
       {toast && (
         <div className={`toast toast--${toast.type}`} id="toast">
+          {toast.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
           {toast.message}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Moon, Sun } from 'lucide-react';
 
 export default function DarkModeToggle() {
   const [isDark, setIsDark] = useState(() => {
@@ -21,9 +22,7 @@ export default function DarkModeToggle() {
       id="dark-mode-toggle"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      <span className={`dark-mode-toggle__icon ${isDark ? 'dark-mode-toggle__icon--moon' : 'dark-mode-toggle__icon--sun'}`}>
-        {isDark ? '🌙' : '☀️'}
-      </span>
+      {isDark ? <Moon size={18} /> : <Sun size={18} />}
     </button>
   );
 }

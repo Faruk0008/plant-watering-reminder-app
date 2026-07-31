@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AlertCircle, Droplets } from 'lucide-react';
 import { fetchWateringHistory } from '../api/api';
 
 function formatDateTime(dateString) {
@@ -58,7 +59,7 @@ export default function WateringHistory({ plantId, plantName, onClose }) {
     <div className="modal-overlay" onClick={onClose} id="history-overlay">
       <div className="modal history-modal" onClick={(e) => e.stopPropagation()} id="history-modal">
         <h2 className="modal__title">
-          📋 Watering History
+          Watering History
         </h2>
         <p className="modal__subtitle">
           {plantName} — {history.length} watering event{history.length !== 1 ? 's' : ''} recorded
@@ -68,17 +69,17 @@ export default function WateringHistory({ plantId, plantName, onClose }) {
           {loading && (
             <div className="history-loading">
               <div className="loading__spinner" />
-              <p>Loading history…</p>
+              <p>Loading history...</p>
             </div>
           )}
 
           {error && (
-            <p className="history-error">❌ {error}</p>
+            <p className="history-error"><AlertCircle size={16} /> {error}</p>
           )}
 
           {!loading && !error && history.length === 0 && (
             <div className="history-empty">
-              <span className="history-empty__emoji">💧</span>
+              <span className="history-empty__icon"><Droplets size={32} /></span>
               <p>No watering events recorded yet.</p>
             </div>
           )}

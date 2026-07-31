@@ -1,3 +1,5 @@
+import { Leaf, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
+
 export default function StatsCards({ plants }) {
   const total = plants.length;
   const healthy = plants.filter((p) => p.status === 'ok').length;
@@ -5,10 +7,10 @@ export default function StatsCards({ plants }) {
   const overdue = plants.filter((p) => p.status === 'overdue').length;
 
   const stats = [
-    { label: 'Total Plants', count: total, icon: '🌿', colorClass: 'stats-card--total' },
-    { label: 'Healthy', count: healthy, icon: '✅', colorClass: 'stats-card--healthy' },
-    { label: 'Due Today', count: dueToday, icon: '⏰', colorClass: 'stats-card--due' },
-    { label: 'Overdue', count: overdue, icon: '🚨', colorClass: 'stats-card--overdue' },
+    { label: 'Total Plants', count: total, icon: <Leaf size={18} />, colorClass: 'stats-card--total' },
+    { label: 'Healthy', count: healthy, icon: <CheckCircle2 size={18} />, colorClass: 'stats-card--healthy' },
+    { label: 'Due Today', count: dueToday, icon: <Clock size={18} />, colorClass: 'stats-card--due' },
+    { label: 'Overdue', count: overdue, icon: <AlertTriangle size={18} />, colorClass: 'stats-card--overdue' },
   ];
 
   return (
